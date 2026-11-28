@@ -63,12 +63,12 @@
       <section class="card" style="margin-top:6px"><h2>GE rate tables</h2>
         ${KB ? `<p style="font-size:14px"><span class="pill ok">Ready</span> GE's own rates for ${Object.keys(KB.products).length} plans${kbMeta() && kbMeta().added ? ', updated ' + esc(kbMeta().added) : ''}. Years the quotation does not print use them.</p>`
           : session() ? `<p style="font-size:14px" id="kbMsg">${esc(kbStatusText())}</p>`
-          : `<p style="font-size:14px">Sign in with the team code to get GE's own rates. Without them, results after the last printed age are estimated.</p>
+          : `<p style="font-size:14px">Sign in to get GE's own rates. Without them, results after the last printed age are estimated.</p>
              <button class="btn sm" id="kbSign" style="margin-top:10px">Sign in</button>`}
         <button class="btn sm ghost" id="kbUp" style="margin-top:6px;padding-left:0">Owner: upload new tables to the team server</button>
       </section>
       <img class="footlogo" src="logo.png" alt="REDEFINE">
-      <p class="disc">The PDF is read on this phone. Photos are read by AI through the REDEFINE team server (sign in with the team code). Client names and IC numbers are not needed or kept.</p>
+      <p class="disc">The PDF is read on this phone. Photos are read by AI through the REDEFINE team server (sign in once). Client names and IC numbers are not needed or kept.</p>
     </main>`;
     $('#cam').onclick = () => $('#fCam').click();
     $('#goTvm').onclick = tvmScreen; $('#goLoan').onclick = () => loanScreen();
@@ -204,7 +204,15 @@
     })();
     return kbSyncing;
   }
+  // REDEFINE Login (phone + email + PIN, the same on every REDEFINE app). The owner can still use the owner code.
   function signIn() {
+    if (window.RLTeam && CFG.loginApi) return RLTeam.signIn({api: CFG.api, loginApi: CFG.loginApi, appName: 'Calculator', cancelable: true}).then(r => {
+      if (r.session) { save('wif.session', r.session);  return true; }
+      return r.old ? oldSignIn() : false;
+    });
+    return oldSignIn();
+  }
+  function oldSignIn() {
     return new Promise(done => {
       const el = sheet(`<h3>Sign in to the team server</h3><p>The REDEFINE team server reads photos and shares GE\'s rate tables. Enter your name and the team code (the same one as Form Filler).</p>
         <div class="f"><label for="gName">Your name</label><input id="gName" autocomplete="name"></div>
