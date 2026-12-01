@@ -1,6 +1,6 @@
 {
   "name": "REDEFINE Calculator",
-  "short_name": "REDEFINE Calc",
+  "short_name": "Calculator",
   "description": "ILP what-if projections from GE quotations, TVM calculator and loan calculator for REDEFINE agents.",
   "start_url": "./",
   "scope": "./",
